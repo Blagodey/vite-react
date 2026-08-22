@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outlier Scan Pro — розвідка конкурентів на YouTube</title>
+<style>
+:root{
+  --bg:#07090C;
+  --surface:#10141A;
+  --surface-2:#161C24;
+  --line:#232C38;
+  --text:#E9EEF4;
+  --muted:#8C9AAB;
+  --cyan:#00E5FF;
+  --magenta:#FF00AA;
+  --gold:#FFC53D;
+  --green:#3DFFA8;
+  --danger:#FF5C5C;
+  --radius:14px;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 18px 90px}
+
+header.top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+header.top h1{margin:0;font-size:clamp(24px,3.4vw,34px);font-weight:800;letter-spacing:-.02em}
+header.top h1 span{color:var(--cyan)}
+header.top p{margin:0;color:var(--muted);font-size:14px}
+.quota{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.quota b{color:var(--gold)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:18px}
+.grid-form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:7px;min-width:0}
+label{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+input[type=text],input[type=password],input[type=number],select,textarea{
+  width:100%;background:var(--surface-2);color:var(--text);border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;font-size:15px;font-family:var(--sans);transition:border-color .15s,box-shadow .15s;
+}
+textarea{resize:vertical;min-height:52px;line-height:1.45}
+input::placeholder,textarea::placeholder{color:#5C6878}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,229,255,.18)}
+.key-wrap{position:relative}
+.key-wrap input{padding-right:88px;font-family:var(--mono);font-size:14px}
+.key-toggle{position:absolute;right:6px;top:6px;bottom:6px;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:0 12px;font-size:12px;cursor:pointer}
+.key-toggle:hover{color:var(--text);border-color:var(--cyan)}
+.row-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.opt{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.opt input[type=checkbox]{width:17px;height:17px;accent-color:var(--cyan);cursor:pointer}
+.opt select,.opt input[type=number]{padding:8px 10px;font-size:14px;width:auto}
+.btn{border:none;border-radius:10px;padding:13px 26px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--sans)}
+.btn-primary{background:var(--cyan);color:#04252B}
+.btn-primary:hover{background:#5CF0FF}
+.btn-primary:disabled{background:#25333B;color:#6B7B87;cursor:not-allowed}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--line);padding:10px 18px;font-size:14px;font-weight:600;border-radius:10px;cursor:pointer}
+.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+.btn-ghost.on{border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,255,.08)}
+.push{margin-left:auto}
+.hint{font-size:12.5px;color:#5C6878;margin-top:6px}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:12.5px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);border-radius:999px;padding:4px 11px;cursor:pointer;font-family:var(--mono)}
+.chip:hover{border-color:var(--cyan);color:var(--cyan)}
+.chip b{color:var(--text);font-weight:600}
+.chip .x{color:#5C6878;margin-left:6px}
+
+.modes{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.mode{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:8px 18px;font-size:14px;font-weight:600;cursor:pointer;font-family:var(--sans)}
+.mode.active{background:var(--cyan);border-color:var(--cyan);color:#04252B}
+
+.status{display:none;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;font-size:15px;margin-bottom:20px}
+.status.show{display:flex}
+.status.loading{background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.3);color:var(--cyan)}
+.status.error{background:rgba(255,92,92,.08);border:1px solid rgba(255,92,92,.35);color:#FF9A9A;align-items:flex-start}
+.status.warn{background:rgba(255,197,61,.07);border:1px solid rgba(255,197,61,.3);color:var(--gold);align-items:flex-start}
+.status b{display:block;margin-bottom:2px}
+.status.error b{color:var(--danger)}
+.spinner{width:18px;height:18px;flex:0 0 18px;border-radius:50%;border:2px solid rgba(0,229,255,.25);border-top-color:var(--cyan);animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px}
+.stat{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+.stat .k{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stat .v{font-family:var(--mono);font-size:21px;font-weight:600;margin-top:4px}
+.stat .s{font-size:12px;color:#5C6878;margin-top:2px}
+.stat.hi .v{color:var(--cyan)}
+.stat.good .v{color:var(--green)}
+.stat.bad .v{color:var(--danger)}
+
+.tabs{display:none;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs.show{display:flex}
+.tab{background:transparent;border:none;border-bottom:2px solid transparent;color:var(--muted);padding:11px 16px;font-size:14.5px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:var(--sans)}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--cyan);border-bottom-color:var(--cyan)}
+.tab .n{font-family:var(--mono);font-size:12px;color:#5C6878;margin-left:5px}
+.pane{display:none}
+.pane.active{display:block}
+
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar .count{color:var(--muted);font-size:13.5px}
+.toolbar input[type=text]{width:210px;padding:9px 12px;font-size:14px}
+.toolbar select{padding:9px 11px;font-size:14px;width:auto}
+
+.list{display:grid;gap:12px}
+.list.grid{grid-template-columns:repeat(auto-fill,minmax(272px,1fr))}
+.card{display:grid;grid-template-columns:200px 1fr;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;transition:border-color .15s,transform .15s;position:relative}
+.list.grid .card{grid-template-columns:1fr}
+.card:hover{border-color:#33414F;transform:translateY(-1px)}
+.card.out{border-color:rgba(255,197,61,.45);background:linear-gradient(90deg,rgba(255,197,61,.06),transparent 45%)}
+.card.super{border-color:rgba(255,0,170,.5);background:linear-gradient(90deg,rgba(255,0,170,.09),transparent 45%)}
+.card.low{opacity:.72}
+.thumb{position:relative;aspect-ratio:16/9;border-radius:9px;overflow:hidden;background:var(--surface-2)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.dur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.82);font-family:var(--mono);font-size:11px;padding:2px 6px;border-radius:4px}
+.star{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.14);color:#7C8B9B;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center}
+.star:hover{color:var(--gold);border-color:var(--gold)}
+.star.on{color:var(--gold);border-color:var(--gold);background:rgba(255,197,61,.16)}
+.body{display:flex;flex-direction:column;min-width:0}
+.chname{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:3px}
+.title{font-size:15.5px;font-weight:650;line-height:1.35;margin:2px 0 8px;color:var(--text);text-decoration:none}
+.title:hover{color:var(--cyan)}
+.meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:10px}
+.meta b{font-family:var(--mono);color:var(--text);font-weight:600}
+.badges{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;font-family:var(--mono)}
+.badge.out{background:rgba(255,197,61,.14);color:var(--gold);border:1px solid rgba(255,197,61,.4)}
+.badge.super{background:rgba(255,0,170,.15);color:#FF5CC4;border:1px solid rgba(255,0,170,.45)}
+.badge.viral{background:rgba(61,255,168,.13);color:var(--green);border:1px solid rgba(61,255,168,.4)}
+.badge.short{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.badge.eng{background:var(--surface-2);color:#9FB3C8;border:1px solid var(--line)}
+
+.ruler{margin-top:auto;padding-top:6px}
+.ruler-track{position:relative;height:6px;background:var(--surface-2);border-radius:3px}
+.ruler-fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#3A4756}
+.card.out .ruler-fill{background:var(--gold)}
+.card.super .ruler-fill{background:var(--magenta)}
+.ruler-median{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--cyan);opacity:.85}
+.ruler-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:#5C6878;margin-top:5px}
+.mult{font-family:var(--mono);font-weight:700;font-size:15px}
+.mult.out{color:var(--gold)}
+.mult.super{color:var(--magenta)}
+
+.block{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:16px}
+.block h3{margin:0 0 4px;font-size:16px;font-weight:700}
+.block .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;white-space:nowrap}
+td.n,th.n{text-align:right;font-family:var(--mono)}
+tbody tr:hover{background:var(--surface-2)}
+.bar{height:7px;border-radius:4px;background:var(--surface-2);position:relative;min-width:60px}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--cyan);display:block}
+.bar i.g{background:var(--gold)}
+.hm{display:grid;grid-template-columns:38px repeat(24,1fr);gap:2px;font-family:var(--mono);font-size:9.5px}
+.hm .lbl{color:#5C6878;display:flex;align-items:center;justify-content:flex-end;padding-right:5px}
+.hm .cell{aspect-ratio:1;border-radius:2px;background:#141A21}
+.hm .hd{color:#5C6878;text-align:center}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+svg.chart{width:100%;height:280px;display:block;overflow:visible}
+.empty{color:#5C6878;font-size:14px;padding:28px 0;text-align:center}
+
+footer.note{margin-top:34px;color:#5C6878;font-size:13px;line-height:1.7}
+footer.note code{font-family:var(--mono);color:var(--muted)}
+
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .grid-form{grid-template-columns:1fr}
+  .card{grid-template-columns:1fr}
+  .push{margin-left:0}
+  .row-actions .btn-primary{width:100%}
+  .quota{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>Outlier <span>Scan Pro</span></h1>
+  <p>Аномалії, вірусні відео і патерни конкурентів · YouTube Data API v3</p>
+  <div class="quota" id="quota">Квота цієї сесії: <b>0</b> од.</div>
+</header>
+
+<div class="modes">
+  <button class="mode active" data-mode="channels">Аналіз каналів</button>
+  <button class="mode" data-mode="discover">Пошук вірусних відео</button>
+</div>
+
+<section class="panel" id="panelChannels">
+  <div class="grid-form">
+    <div class="field">
+      <label for="apiKey">YouTube Data API Key</label>
+      <div class="key-wrap">
+        <input id="apiKey" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false">
+        <button type="button" class="key-toggle" id="keyToggle">Показати</button>
+      </div>
+      <div class="hint">Зберігається лише в цьому браузері.</div>
+    </div>
+    <div class="field">
+      <label for="channelInput">Канали — по одному в рядку (можна кілька конкурентів)</label>
+      <textarea id="channelInput" rows="3" spellcheck="false" placeholder="@BlagoMusic&#10;youtube.com/channel/UC…&#10;youtube.com/c/name"></textarea>
+      <div class="chiprow" id="recent"></div>
+    </div>
+  </div>
+
+  <div class="row-actions">
+    <div class="opt">
+      <label for="limit" style="font-weight:600">Відео з каналу:</label>
+      <select id="limit">
+        <option value="30">30</option>
+        <option value="50" selected>50</option>
+        <option value="100">100</option>
+        <option value="200">200</option>
+        <option value="400">400</option>
+      </select>
+    </div>
+    <div class="opt">
+      <label for="split" style="font-weight:600">Базова лінія:</label>
+      <select id="split">
+        <option value="split" selected>окремо Shorts і довгі</option>
+        <option value="all">спільна для всіх</option>
+      </select>
+    </div>
+    <div class="opt">
+      <input type="checkbox" id="skipFresh" checked>
+      <label for="skipFresh" style="font-weight:600;cursor:pointer">Свіжі (&lt;7 дн.) не впливають на медіану</label>
+    </div>
+    <button class="btn btn-primary push" id="runBtn">Запустити аналіз</button>
+  </div>
+</section>
+
+<section class="panel" id="panelDiscover" style="display:none">
+  <div class="grid-form">
+    <div class="field">
+      <label for="apiKey2">YouTube Data API Key</label>
+      <div class="key-wrap">
+        <input id="apiKey2" type="password" placeholder="AIza…" autocomplete="off" spellcheck="false">
+        <button type="button" class="key-toggle" id="keyToggle2">Показати</button>
+      </div>
+    </div>
+    <div class="field">
+      <label for="query">Ключове слово / ніша</label>
+      <input id="query" type="text" placeholder="напр. lo-fi beats, монтаж у CapCut, cinematic drone">
+      <div class="hint">Шукаємо свіжі відео за темою і рахуємо, наскільки вони переросли свій канал (перегляди ÷ підписники).</div>
+    </div>
+  </div>
+  <div class="row-actions">
+    <div class="opt">
+      <label for="period" style="font-weight:600">Період:</label>
+      <select id="period">
+        <option value="2">48 годин</option>
+        <option value="7" selected>7 днів</option>
+        <option value="30">30 днів</option>
+        <option value="90">90 днів</option>
+        <option value="365">рік</option>
+      </select>
+    </div>
+    <div class="opt">
+      <label for="dur" style="font-weight:600">Тривалість:</label>
+      <select id="dur">
+        <option value="any" selected>будь-яка</option>
+        <option value="short">до 4 хв</option>
+        <option value="medium">4–20 хв</option>
+        <option value="long">понад 20 хв</option>
+      </select>
+    </div>
+    <div class="opt">
+      <label for="maxSubs" style="font-weight:600">Макс. підписників:</label>
+      <input type="number" id="maxSubs" value="200000" min="0" step="1000" style="width:120px">
+    </div>
+    <div class="opt">
+      <label for="lang" style="font-weight:600">Мова:</label>
+      <select id="lang">
+        <option value="">будь-яка</option>
+        <option value="uk">українська</option>
+        <option value="en">англійська</option>
+        <option value="pl">польська</option>
+        <option value="de">німецька</option>
+        <option value="es">іспанська</option>
+      </select>
+    </div>
+    <button class="btn btn-primary push" id="discBtn">Знайти вірусні</button>
+  </div>
+  <div class="hint">Одне таке сканування коштує ~102 одиниці квоти (search.list = 100).</div>
+</section>
+
+<div class="status" id="status"></div>
+
+<section class="panel" id="summary" style="display:none"></section>
+
+<div class="tabs" id="tabs">
+  <button class="tab active" data-pane="videos">Відео<span class="n" id="nVideos"></span></button>
+  <button class="tab" data-pane="insights">Патерни</button>
+  <button class="tab" data-pane="compare">Порівняння каналів<span class="n" id="nCh"></span></button>
+  <button class="tab" data-pane="swipe">Обране<span class="n" id="nSwipe"></span></button>
+</div>
+
+<div class="pane active" id="paneVideos">
+  <div class="toolbar" id="toolbar" style="display:none">
+    <span class="count" id="count"></span>
+    <input type="text" id="search" placeholder="пошук у назвах…">
+    <select id="fChannel"><option value="">усі канали</option></select>
+    <select id="fTier">
+      <option value="">усі відео</option>
+      <option value="out">лише аномалії (≥3×)</option>
+      <option value="viral">вірусні зараз</option>
+      <option value="low">провали (&lt;0.5×)</option>
+    </select>
+    <select id="fType">
+      <option value="">Shorts + довгі</option>
+      <option value="long">лише довгі</option>
+      <option value="short">лише Shorts</option>
+    </select>
+    <select id="sort">
+      <option value="mult">За коефіцієнтом</option>
+      <option value="vpd">За швидкістю (перегл./день)</option>
+      <option value="date">За датою</option>
+      <option value="views">За переглядами</option>
+      <option value="eng">За залученістю</option>
+    </select>
+    <button class="btn-ghost" id="viewMode">Сітка</button>
+    <button class="btn-ghost" id="exportJson">JSON</button>
+    <button class="btn-ghost" id="exportCsv">CSV</button>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+
+<div class="pane" id="paneInsights"></div>
+<div class="pane" id="paneCompare"></div>
+<div class="pane" id="paneSwipe"></div>
+
+<footer class="note">
+  Ключ зберігається лише у <code>localStorage</code> цього браузера і надсилається напряму до <code>googleapis.com</code>.<br>
+  Вартість: аналіз каналу — ~3–10 одиниць (плюс 100, якщо канал доводиться шукати через <code>search.list</code>); пошук вірусних — ~102. Денний ліміт за замовчуванням — 10 000.
+</footer>
+
+</div>
+
+<script>
+"use strict";
+
+const API = "https://www.googleapis.com/youtube/v3";
+const $ = id => document.getElementById(id);
+const BOM = "﻿";
+
+const store = {
+  get(k){ try { return localStorage.getItem(k) || ""; } catch(e){ return ""; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  json(k,def){ try { return JSON.parse(localStorage.getItem(k)) || def; } catch(e){ return def; } }
+};
+
+let ANALYSES = [];          // [{ch, videos, stats}]
+let ALL = [];               // усі відео поточного результату
+let DISCOVER = [];          // результати пошуку вірусних
+let MODE = "channels";      // channels | discover
+let SWIPE = store.json("os_swipe", []);
+let QUOTA = 0;
+let GRID = false;
+
+/* ---------- Утиліти ---------- */
+const nf = new Intl.NumberFormat("uk-UA");
+const fmtNum = n => nf.format(Math.round(n));
+function fmtShort(n){
+  if(!isFinite(n)) return "—";
+  if(n >= 1e9) return (n/1e9).toFixed(1).replace(/\.0$/,"") + "B";
+  if(n >= 1e6) return (n/1e6).toFixed(1).replace(/\.0$/,"") + "M";
+  if(n >= 1e3) return (n/1e3).toFixed(1).replace(/\.0$/,"") + "K";
+  return String(Math.round(n));
+}
+function fmtDate(iso){
+  return new Date(iso).toLocaleDateString("uk-UA",{day:"2-digit",month:"short",year:"numeric"});
+}
+function ageDays(iso){ return Math.max(0.5, (Date.now() - new Date(iso).getTime())/86400000); }
+function parseDuration(iso){
+  const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso || "");
+  if(!m) return 0;
+  return (+m[1]||0)*86400 + (+m[2]||0)*3600 + (+m[3]||0)*60 + (+m[4]||0);
+}
+function fmtDuration(sec){
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  const p = v => String(v).padStart(2,"0");
+  return h ? h+":"+p(m)+":"+p(s) : m+":"+p(s);
+}
+function median(arr){
+  const a = arr.filter(n => typeof n === "number" && isFinite(n)).sort((x,y)=>x-y);
+  if(!a.length) return 0;
+  const mid = Math.floor(a.length/2);
+  return a.length % 2 ? a[mid] : (a[mid-1]+a[mid])/2;
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function setStatus(kind, html){
+  const el = $("status");
+  el.className = "status show " + kind;
+  el.innerHTML = kind === "loading" ? '<div class="spinner"></div><div>'+html+'</div>' : html;
+}
+function clearStatus(){ $("status").className = "status"; $("status").innerHTML = ""; }
+function bumpQuota(n){ QUOTA += n; $("quota").innerHTML = "Квота цієї сесії: <b>" + QUOTA + "</b> од."; }
+
+/* ---------- API ---------- */
+class ApiError extends Error{
+  constructor(title, detail){ super(title); this.title = title; this.detail = detail; }
+}
+
+function currentKey(){
+  return (MODE === "discover" ? $("apiKey2").value : $("apiKey").value).trim();
+}
+
+async function apiGet(path, params){
+  const url = new URL(API + "/" + path);
+  Object.entries(params).forEach(([k,v]) => { if(v !== undefined && v !== null && v !== "") url.searchParams.set(k, v); });
+  url.searchParams.set("key", currentKey());
+  bumpQuota(path === "search" ? 100 : 1);
+
+  let res;
+  try { res = await fetch(url); }
+  catch(e){ throw new ApiError("Немає з'єднання", "Браузер не зміг достукатися до googleapis.com. Перевірте інтернет або блокувальник запитів."); }
+
+  const data = await res.json().catch(() => ({}));
+  if(res.ok) return data;
+
+  const err = (data.error && data.error.errors && data.error.errors[0]) || {};
+  const reason = err.reason || "";
+  const msg = (data.error && data.error.message) || "Невідома помилка";
+
+  if(reason === "quotaExceeded" || reason === "dailyLimitExceeded")
+    throw new ApiError("Квоту вичерпано", "Денний ліміт YouTube Data API (10 000 одиниць) витрачено. Квота оновиться опівночі за тихоокеанським часом, або підключіть інший проєкт Google Cloud.");
+  if(reason === "keyInvalid" || (reason === "badRequest" && /API key/i.test(msg)))
+    throw new ApiError("Ключ не приймається", "API-ключ хибний або обрізаний. Скопіюйте його ще раз із Google Cloud Console → Credentials.");
+  if(reason === "accessNotConfigured")
+    throw new ApiError("API не увімкнено", "У проєкті Google Cloud вимкнено YouTube Data API v3. Увімкніть його в розділі Enabled APIs &amp; services.");
+  if(reason === "ipRefererBlocked" || reason === "forbidden")
+    throw new ApiError("Ключ обмежено", "На ключі стоїть обмеження за доменом чи IP, яке блокує цю сторінку. Приберіть Application restrictions або додайте цю адресу.");
+  if(res.status === 404) throw new ApiError("Не знайдено", "YouTube не повернув такого ресурсу: " + msg);
+
+  throw new ApiError("Помилка API (" + res.status + ")", msg);
+}
+
+/* ---------- Пошук каналу ---------- */
+const CH_PARTS = "snippet,statistics,contentDetails";
+
+async function resolveChannel(raw){
+  const s = raw.trim();
+  if(!s) throw new ApiError("Порожнє поле", "Вкажіть handle (@name) або посилання на канал.");
+
+  const idMatch = s.match(/(UC[A-Za-z0-9_\-]{22})/);
+  if(idMatch){
+    const r = await apiGet("channels", {part:CH_PARTS, id:idMatch[1]});
+    if(r.items && r.items.length) return r.items[0];
+  }
+
+  let handle = null;
+  const at = s.match(/@([A-Za-z0-9._\-]+)/);
+  if(at) handle = at[1];
+  else if(!/[\/\s]/.test(s) && !/^UC/.test(s)) handle = s;
+
+  if(handle){
+    const r = await apiGet("channels", {part:CH_PARTS, forHandle:"@"+handle});
+    if(r.items && r.items.length) return r.items[0];
+  }
+
+  const legacy = s.match(/\/(?:c|user)\/([^\/?#]+)/);
+  const name = legacy ? decodeURIComponent(legacy[1]) : handle;
+  if(name){
+    const r = await apiGet("channels", {part:CH_PARTS, forUsername:name});
+    if(r.items && r.items.length) return r.items[0];
+  }
+
+  const q = name || s;
+  const sr = await apiGet("search", {part:"snippet", type:"channel", q, maxResults:1});
+  if(sr.items && sr.items.length){
+    const id = sr.items[0].snippet.channelId || sr.items[0].id.channelId;
+    const r = await apiGet("channels", {part:CH_PARTS, id});
+    if(r.items && r.items.length) return r.items[0];
+  }
+
+  throw new ApiError("Канал не знайдено", "За запитом «" + esc(s) + "» YouTube нічого не повернув. Перевірте handle або вставте повне посилання на канал.");
+}
+
+/* ---------- Відео ---------- */
+async function fetchUploads(playlistId, limit){
+  const ids = [];
+  let pageToken = "";
+  while(ids.length < limit){
+    const r = await apiGet("playlistItems", {
+      part:"contentDetails", playlistId,
+      maxResults: Math.min(50, limit - ids.length), pageToken
+    });
+    (r.items || []).forEach(i => { if(i.contentDetails && i.contentDetails.videoId) ids.push(i.contentDetails.videoId); });
+    pageToken = r.nextPageToken || "";
+    if(!pageToken) break;
+  }
+  return ids;
+}
+
+function mapVideo(v){
+  const dur = parseDuration(v.contentDetails ? v.contentDetails.duration : "");
+  const views = +(v.statistics.viewCount || 0);
+  const likes = +(v.statistics.likeCount || 0);
+  const comments = +(v.statistics.commentCount || 0);
+  const age = ageDays(v.snippet.publishedAt);
+  const th = v.snippet.thumbnails || {};
+  return {
+    id: v.id,
+    title: v.snippet.title,
+    channelId: v.snippet.channelId,
+    channelTitle: v.snippet.channelTitle,
+    url: "https://www.youtube.com/watch?v=" + v.id,
+    publishedAt: v.snippet.publishedAt,
+    thumb: ((th.medium || th.high || th.default || {}).url) || "",
+    tags: v.snippet.tags || [],
+    views, likes, comments,
+    ageDays: age,
+    vpd: views / age,
+    engagement: views > 0 ? (likes + comments) / views * 100 : 0,
+    durationSec: dur,
+    duration: dur ? fmtDuration(dur) : "—",
+    isShort: dur > 0 && dur <= 180,
+    multiplier: 0
+  };
+}
+
+async function fetchVideos(ids){
+  const out = [];
+  for(let i = 0; i < ids.length; i += 50){
+    const r = await apiGet("videos", {part:"snippet,statistics,contentDetails", id: ids.slice(i, i+50).join(",")});
+    (r.items || []).forEach(v => out.push(mapVideo(v)));
+  }
+  return out;
+}
+
+/* ---------- Скоринг ---------- */
+function scoreChannel(ch, videos){
+  const split = $("split").value === "split";
+  const skipFresh = $("skipFresh").checked;
+  const classes = split ? [true, false] : [null];
+  const stats = { byClass:{} };
+
+  classes.forEach(cls => {
+    const inClass = cls === null ? videos : videos.filter(v => v.isShort === cls);
+    if(!inClass.length) return;
+    let pool = skipFresh ? inClass.filter(v => v.ageDays >= 7) : inClass;
+    if(pool.length < 5) pool = inClass;
+    const medViews = median(pool.map(v => v.views));
+    const medVpd = median(pool.map(v => v.vpd));
+    const medEng = median(pool.map(v => v.engagement));
+    const key = cls === null ? "all" : (cls ? "short" : "long");
+    stats.byClass[key] = { medViews, medVpd, medEng, n: inClass.length };
+
+    inClass.forEach(v => {
+      v.baseViews = medViews;
+      v.multiplier = medViews > 0 ? v.views / medViews : 0;
+      v.vpdMult = medVpd > 0 ? v.vpd / medVpd : 0;
+      v.engMult = medEng > 0 ? v.engagement / medEng : 0;
+      v.tier = v.multiplier >= 5 ? "super" : v.multiplier >= 3 ? "out" : v.multiplier <= 0.5 ? "low" : "";
+      v.viralNow = v.ageDays <= 30 && v.vpdMult >= 2 && v.multiplier >= 1;
+    });
+  });
+
+  const sorted = [...videos].sort((a,b) => new Date(a.publishedAt) - new Date(b.publishedAt));
+  const third = Math.max(1, Math.floor(sorted.length/3));
+  const oldMed = median(sorted.slice(0, third).map(v => v.views));
+  const newMed = median(sorted.slice(-third).map(v => v.views));
+  const spanDays = sorted.length > 1
+    ? Math.max(1, (new Date(sorted[sorted.length-1].publishedAt) - new Date(sorted[0].publishedAt))/86400000)
+    : 1;
+
+  stats.medViews = median(videos.map(v => v.views));
+  stats.medVpd = median(videos.map(v => v.vpd));
+  stats.medEng = median(videos.map(v => v.engagement));
+  stats.outliers = videos.filter(v => v.multiplier >= 3).length;
+  stats.viral = videos.filter(v => v.viralNow).length;
+  stats.perWeek = videos.length / (spanDays/7);
+  stats.trend = oldMed > 0 ? (newMed/oldMed - 1) * 100 : 0;
+  stats.shorts = videos.filter(v => v.isShort).length;
+  stats.subs = +ch.statistics.subscriberCount || 0;
+  stats.viewsPerSub = stats.subs > 0 ? stats.medViews / stats.subs : 0;
+  stats.spanDays = spanDays;
+  return stats;
+}
+
+/* ---------- Головний прогін ---------- */
+function isFramed(){ try { return window.self !== window.top; } catch(e){ return true; } }
+
+function parseChannels(){
+  return $("channelInput").value.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean).slice(0,6);
+}
+
+async function run(){
+  if(isFramed()){
+    setStatus("error", "<div><b>Запити заблоковано пісочницею</b>Сторінка працює у вбудованому вікні прев'ю, яке не пропускає звернення до googleapis.com. Завантажте файл і відкрийте його у звичайній вкладці браузера.</div>");
+    return;
+  }
+  const key = $("apiKey").value.trim();
+  if(!key){ setStatus("error", "<div><b>Потрібен API-ключ</b>Вставте ключ YouTube Data API v3 у перше поле.</div>"); return; }
+  const list = parseChannels();
+  if(!list.length){ setStatus("error", "<div><b>Немає каналів</b>Додайте хоча б один handle або посилання.</div>"); return; }
+
+  store.set("yt_api_key", key);
+  store.set("yt_channels", $("channelInput").value.trim());
+  rememberChannels(list);
+
+  $("runBtn").disabled = true;
+  $("summary").style.display = "none";
+  $("tabs").className = "tabs";
+  $("list").innerHTML = "";
+  ANALYSES = []; ALL = []; DISCOVER = [];
+
+  const failed = [];
+  try{
+    for(let i = 0; i < list.length; i++){
+      const raw = list[i];
+      const pre = list.length > 1 ? "[" + (i+1) + "/" + list.length + "] " : "";
+      try{
+        setStatus("loading", pre + "Шукаю канал " + esc(raw) + "…");
+        const ch = await resolveChannel(raw);
+
+        setStatus("loading", pre + esc(ch.snippet.title) + " — читаю плейлист завантажень…");
+        const uploads = ch.contentDetails.relatedPlaylists.uploads;
+        const ids = await fetchUploads(uploads, +$("limit").value);
+        if(!ids.length) throw new ApiError("Немає відео", "Плейлист завантажень порожній або відео приховані.");
+
+        setStatus("loading", pre + esc(ch.snippet.title) + " — тягну статистику по " + ids.length + " відео…");
+        const videos = await fetchVideos(ids);
+        const stats = scoreChannel(ch, videos);
+        ANALYSES.push({ ch, videos, stats });
+        ALL = ALL.concat(videos);
+      }catch(e){
+        if(list.length === 1) throw e;
+        failed.push(esc(raw) + " — " + (e.title || e.message));
+      }
+    }
+    if(!ANALYSES.length) throw new ApiError("Нічого не вийшло", failed.join("<br>"));
+
+    clearStatus();
+    if(failed.length) setStatus("warn", "<div><b>Частина каналів не зчиталася</b>" + failed.join("<br>") + "</div>");
+    renderAll();
+  }catch(e){
+    setStatus("error", "<div><b>" + (e.title || "Щось пішло не так") + "</b>" + (e.detail || e.message || "") + "</div>");
+  }finally{
+    $("runBtn").disabled = false;
+  }
+}
+
+/* ---------- Пошук вірусних відео ---------- */
+async function discover(){
+  if(isFramed()){
+    setStatus("error", "<div><b>Запити заблоковано пісочницею</b>Відкрийте файл у звичайній вкладці браузера.</div>");
+    return;
+  }
+  const key = $("apiKey2").value.trim();
+  if(!key){ setStatus("error", "<div><b>Потрібен API-ключ</b>Вставте ключ у поле вгорі.</div>"); return; }
+  const q = $("query").value.trim();
+  if(!q){ setStatus("error", "<div><b>Порожній запит</b>Введіть ключове слово або тему ніші.</div>"); return; }
+  store.set("yt_api_key", key);
+  store.set("yt_query", q);
+
+  $("discBtn").disabled = true;
+  $("summary").style.display = "none";
+  $("tabs").className = "tabs";
+  $("list").innerHTML = "";
+  ANALYSES = []; ALL = []; DISCOVER = [];
+
+  try{
+    const days = +$("period").value;
+    const publishedAfter = new Date(Date.now() - days*86400000).toISOString();
+    setStatus("loading", "Шукаю свіжі відео за запитом «" + esc(q) + "»…");
+    const sr = await apiGet("search", {
+      part:"snippet", type:"video", q, maxResults:50,
+      order:"viewCount", publishedAfter,
+      videoDuration: $("dur").value === "any" ? "" : $("dur").value,
+      relevanceLanguage: $("lang").value
+    });
+    const ids = (sr.items || []).map(i => i.id && i.id.videoId).filter(Boolean);
+    if(!ids.length) throw new ApiError("Порожньо", "За цим запитом і періодом YouTube нічого не знайшов. Спробуйте ширший період або інші слова.");
+
+    setStatus("loading", "Тягну статистику по " + ids.length + " відео…");
+    const vids = await fetchVideos(ids);
+
+    setStatus("loading", "Дивлюся розмір каналів…");
+    const chIds = [...new Set(vids.map(v => v.channelId))];
+    const chMap = {};
+    for(let i = 0; i < chIds.length; i += 50){
+      const r = await apiGet("channels", {part:"snippet,statistics", id: chIds.slice(i, i+50).join(",")});
+      (r.items || []).forEach(c => { chMap[c.id] = c; });
+    }
+
+    const maxSubs = +$("maxSubs").value || Infinity;
+    vids.forEach(v => {
+      const c = chMap[v.channelId];
+      v.subs = c ? (+c.statistics.subscriberCount || 0) : 0;
+      v.hiddenSubs = c ? !!c.statistics.hiddenSubscriberCount : false;
+      v.subMult = v.subs > 0 ? v.views / v.subs : 0;
+      v.multiplier = v.subMult;
+      v.tier = v.subMult >= 10 ? "super" : v.subMult >= 3 ? "out" : "";
+      v.viralNow = v.ageDays <= 30 && v.subMult >= 3;
+    });
+    DISCOVER = vids.filter(v => v.subs <= maxSubs || v.hiddenSubs);
+    if(!DISCOVER.length) throw new ApiError("Усе відсіяно", "Усі знайдені відео — з каналів більших за ліміт підписників. Підніміть «Макс. підписників».");
+
+    ALL = DISCOVER;
+    clearStatus();
+    renderDiscover();
+  }catch(e){
+    setStatus("error", "<div><b>" + (e.title || "Щось пішло не так") + "</b>" + (e.detail || e.message || "") + "</div>");
+  }finally{
+    $("discBtn").disabled = false;
+  }
+}
+
+/* ---------- Рендер: зведення ---------- */
+function stat(k, v, cls, s){
+  return '<div class="stat' + (cls ? " " + cls : "") + '"><div class="k">' + k + '</div><div class="v">' + v + '</div>' +
+    (s ? '<div class="s">' + s + '</div>' : "") + '</div>';
+}
+
+function renderAll(){
+  renderSummary();
+  fillChannelFilter();
+  renderList();
+  renderInsights();
+  renderCompare();
+  renderSwipe();
+  $("tabs").className = "tabs show";
+  $("nVideos").textContent = ALL.length;
+  $("nCh").textContent = ANALYSES.length;
+  showPane("videos");
+}
+
+function fillChannelFilter(){
+  $("fChannel").innerHTML = '<option value="">усі канали</option>' +
+    ANALYSES.map(a => '<option value="' + a.ch.id + '">' + esc(a.ch.snippet.title) + '</option>').join("");
+}
+
+function renderSummary(){
+  const totalOut = ALL.filter(v => v.multiplier >= 3).length;
+  const totalViral = ALL.filter(v => v.viralNow).length;
+  const medAll = median(ALL.map(v => v.views));
+
+  if(ANALYSES.length === 1){
+    const a = ANALYSES[0], ch = a.ch, st = ch.statistics, s = a.stats;
+    const avatar = ((ch.snippet.thumbnails.default || {}).url) || "";
+    const trendCls = s.trend >= 10 ? "good" : s.trend <= -10 ? "bad" : "";
+    const trendTxt = (s.trend >= 0 ? "+" : "") + s.trend.toFixed(0) + "%";
+    $("summary").innerHTML =
+      '<div style="display:flex;gap:16px;align-items:center;margin-bottom:18px">' +
+        (avatar ? '<img src="' + esc(avatar) + '" alt="" style="width:60px;height:60px;border-radius:50%;background:var(--surface-2)">' : "") +
+        '<div><h2 style="margin:0;font-size:21px;font-weight:700">' + esc(ch.snippet.title) + '</h2>' +
+        '<a href="https://www.youtube.com/channel/' + ch.id + '" target="_blank" rel="noopener" style="color:var(--muted);font-size:13px;text-decoration:none">' + ch.id + '</a></div>' +
+      '</div>' +
+      '<div class="stats">' +
+        stat("Підписники", st.hiddenSubscriberCount ? "приховано" : fmtShort(+st.subscriberCount)) +
+        stat("Відео на каналі", fmtShort(+st.videoCount)) +
+        stat("Медіана вибірки", fmtShort(s.medViews), "hi", "перегляди") +
+        stat("Аномалій (≥3×)", s.outliers, "hi") +
+        stat("Вірусні зараз", s.viral, s.viral ? "good" : "") +
+        stat("Динаміка", trendTxt, trendCls, "нова третина / стара") +
+        stat("Темп заливок", s.perWeek.toFixed(1), "", "відео на тиждень") +
+        stat("Залученість", s.medEng.toFixed(2) + "%", "", "(лайки+ком.)/перегляди") +
+        stat("Перегляди/підписник", s.viewsPerSub ? s.viewsPerSub.toFixed(2) : "—", "", "медіанне відео") +
+      '</div>';
+  }else{
+    $("summary").innerHTML =
+      '<h2 style="margin:0 0 4px;font-size:19px">Порівняння ' + ANALYSES.length + ' каналів</h2>' +
+      '<div style="color:var(--muted);font-size:13px;margin-bottom:16px">' +
+        ANALYSES.map(a => esc(a.ch.snippet.title)).join(" · ") +
+      '</div>' +
+      '<div class="stats">' +
+        stat("Відео у вибірці", ALL.length) +
+        stat("Медіана по всіх", fmtShort(medAll), "hi") +
+        stat("Аномалій (≥3×)", totalOut, "hi") +
+        stat("Вірусні зараз", totalViral, totalViral ? "good" : "") +
+      '</div>';
+  }
+  $("summary").style.display = "block";
+}
+
+/* ---------- Рендер: список ---------- */
+function filteredVideos(){
+  const q = ($("search").value || "").trim().toLowerCase();
+  const chf = $("fChannel").value, tf = $("fTier").value, tp = $("fType").value, mode = $("sort").value;
+  const vids = ALL.filter(v => {
+    if(q && v.title.toLowerCase().indexOf(q) < 0) return false;
+    if(chf && v.channelId !== chf) return false;
+    if(tp === "long" && v.isShort) return false;
+    if(tp === "short" && !v.isShort) return false;
+    if(tf === "out" && v.multiplier < 3) return false;
+    if(tf === "viral" && !v.viralNow) return false;
+    if(tf === "low" && v.multiplier > 0.5) return false;
+    return true;
+  });
+  vids.sort((a,b) =>
+    mode === "date" ? new Date(b.publishedAt) - new Date(a.publishedAt) :
+    mode === "views" ? b.views - a.views :
+    mode === "vpd" ? b.vpd - a.vpd :
+    mode === "eng" ? b.engagement - a.engagement :
+    b.multiplier - a.multiplier
+  );
+  return vids;
+}
+
+function isSwiped(id){ return SWIPE.some(s => s.id === id); }
+
+function cardHtml(v, opts){
+  opts = opts || {};
+  const cls = v.tier || "";
+  const multLabel = opts.subMode ? "×підписників" : "коефіцієнт";
+  const badge = v.tier === "super"
+    ? '<span class="badge super">🚀 ' + v.multiplier.toFixed(1) + '×</span>'
+    : v.tier === "out"
+    ? '<span class="badge out">🔥 ' + v.multiplier.toFixed(1) + '×</span>' : "";
+  const viral = v.viralNow ? '<span class="badge viral">⚡ ' + fmtShort(v.vpd) + '/день</span>' : "";
+  const shortBadge = v.isShort ? '<span class="badge short">Short</span>' : "";
+  const engBadge = v.engagement ? '<span class="badge eng">' + v.engagement.toFixed(1) + '% залуч.</span>' : "";
+  const maxMult = opts.maxMult || 5;
+  const fill = Math.min(100, v.multiplier / maxMult * 100);
+  const medPos = Math.min(100, 1 / maxMult * 100);
+
+  return '<article class="card ' + cls + '" data-id="' + v.id + '">' +
+    '<div class="thumb">' + (v.thumb ? '<img src="' + esc(v.thumb) + '" alt="" loading="lazy">' : "") +
+      '<button class="star' + (isSwiped(v.id) ? " on" : "") + '" data-star="' + v.id + '" title="Зберегти в обране">★</button>' +
+      '<span class="dur">' + v.duration + '</span></div>' +
+    '<div class="body">' +
+      (opts.showChannel !== false ? '<div class="chname">' + esc(v.channelTitle || "") +
+        (v.subs !== undefined ? " · " + (v.hiddenSubs ? "підписники приховані" : fmtShort(v.subs) + " підписників") : "") + '</div>' : "") +
+      '<a class="title" href="' + v.url + '" target="_blank" rel="noopener">' + esc(v.title) + '</a>' +
+      ((badge || viral || shortBadge || engBadge) ? '<div class="badges">' + badge + viral + shortBadge + engBadge + '</div>' : "") +
+      '<div class="meta">' +
+        '<span>' + fmtDate(v.publishedAt) + '</span>' +
+        '<span>Перегляди <b>' + fmtNum(v.views) + '</b></span>' +
+        '<span>Швидкість <b>' + fmtShort(v.vpd) + '/д</b></span>' +
+        '<span>Лайки <b>' + fmtShort(v.likes) + '</b></span>' +
+        '<span>' + multLabel + ' <b class="mult ' + cls + '">' + v.multiplier.toFixed(2) + '×</b></span>' +
+      '</div>' +
+      '<div class="ruler">' +
+        '<div class="ruler-track">' +
+          '<div class="ruler-fill" style="width:' + fill.toFixed(1) + '%"></div>' +
+          '<div class="ruler-median" style="left:' + medPos.toFixed(1) + '%"></div>' +
+        '</div>' +
+        '<div class="ruler-labels"><span>' + (opts.subMode ? "1× підписників" : "медіана 1×") + '</span><span>' + maxMult.toFixed(1) + '×</span></div>' +
+      '</div>' +
+    '</div>' +
+  '</article>';
+}
+
+function renderList(){
+  const vids = filteredVideos();
+  const maxMult = Math.max(2, ...vids.map(v => v.multiplier));
+  const medTxt = ANALYSES.length === 1 ? " · медіана " + fmtNum(ANALYSES[0].stats.medViews) + " переглядів" : "";
+  $("count").textContent = "Показано " + vids.length + " з " + ALL.length + medTxt;
+  $("toolbar").style.display = "flex";
+  $("list").className = "list" + (GRID ? " grid" : "");
+  $("list").innerHTML = vids.length
+    ? vids.map(v => cardHtml(v, {maxMult, showChannel: ANALYSES.length !== 1, subMode: MODE === "discover"})).join("")
+    : '<div class="empty">Під фільтри нічого не підпадає.</div>';
+}
+
+function renderDiscover(){
+  const maxMult = Math.max(2, ...DISCOVER.map(v => v.multiplier));
+  DISCOVER.sort((a,b) => b.multiplier - a.multiplier);
+  const strong = DISCOVER.filter(v => v.subMult >= 3).length;
+  $("summary").innerHTML =
+    '<h2 style="margin:0 0 12px;font-size:19px">«' + esc($("query").value.trim()) + '» — ' + DISCOVER.length + ' відео</h2>' +
+    '<div class="stats">' +
+      stat("Знайдено", DISCOVER.length) +
+      stat("Переросли канал (≥3×)", strong, "hi", "перегляди ÷ підписники") +
+      stat("Медіана переглядів", fmtShort(median(DISCOVER.map(v => v.views))), "hi") +
+      stat("Найшвидше", fmtShort(Math.max(...DISCOVER.map(v => v.vpd))) + "/д", "good") +
+    '</div>';
+  $("summary").style.display = "block";
+  $("fChannel").innerHTML = '<option value="">усі канали</option>';
+  $("count").textContent = DISCOVER.length + " відео за співвідношенням переглядів до підписників";
+  $("toolbar").style.display = "flex";
+  $("list").className = "list" + (GRID ? " grid" : "");
+  $("list").innerHTML = DISCOVER.map(v => cardHtml(v, {maxMult, subMode:true})).join("");
+  $("tabs").className = "tabs show";
+  $("nVideos").textContent = DISCOVER.length;
+  $("nCh").textContent = "";
+  renderInsights();
+  $("paneCompare").innerHTML = '<div class="empty">Порівняння доступне в режимі «Аналіз каналів».</div>';
+  renderSwipe();
+  showPane("videos");
+}
+
+/* ---------- Патерни ---------- */
+const STOP = new Set(("і й та але або що як для це цей ця ці на в у з із до по за від про при без над під між тільки вже ще так ні не є був була були буде щоб коли якщо все всі весь який яка які там тут ось нам вам них його її їх мій моя ми ви він вона воно я ти " +
+  "и в на с со по за от до из у о об для что как это эти этот к не но или бы же так вот все весь был была были будет чтобы когда если там тут его ее их мой мы вы он она оно я ты " +
+  "the a an and or of to in on for with at by from as is are was were be been this that these those you your my our it its how what why when where who which will can do does did not no yes vs").split(/\s+/));
+
+function tokenize(title){
+  return [...new Set(
+    title.toLowerCase()
+      .replace(/[|—–\-_/\\(),.!?:;"'«»„“”\[\]{}#*+=<>~`@%^&]/g, " ")
+      .split(/\s+/)
+      .filter(w => w.length >= 3 && !STOP.has(w) && !/^\d+$/.test(w))
+  )];
+}
+
+function wordTable(vids, minDocs){
+  const map = new Map();
+  vids.forEach(v => tokenize(v.title).forEach(w => {
+    if(!map.has(w)) map.set(w, []);
+    map.get(w).push(v.multiplier);
+  }));
+  const base = median(vids.map(v => v.multiplier)) || 1;
+  const rows = [];
+  map.forEach((mults, w) => {
+    if(mults.length < minDocs) return;
+    const med = median(mults);
+    rows.push({ word:w, n:mults.length, med, lift: med/base });
+  });
+  rows.sort((a,b) => b.lift - a.lift);
+  return rows;
+}
+
+function patternRows(vids){
+  const base = median(vids.map(v => v.multiplier)) || 1;
+  const tests = [
+    ["Знак питання в назві", v => /\?/.test(v.title)],
+    ["Число в назві", v => /\d/.test(v.title)],
+    ["СЛОВО КАПСОМ", v => /\b[A-ZА-ЯЁЇІЄҐ]{3,}\b/.test(v.title)],
+    ["Емодзі в назві", v => /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(v.title)],
+    ["Дужки або [теги]", v => /[\(\[].+[\)\]]/.test(v.title)],
+    ["Коротка назва (≤40 симв.)", v => v.title.length <= 40],
+    ["Довга назва (≥70 симв.)", v => v.title.length >= 70],
+    ["Слово «як / how»", v => /(^|\s)(як|how)(\s|$)/i.test(v.title)]
+  ];
+  return tests.map(([name, fn]) => {
+    const hit = vids.filter(fn);
+    const med = median(hit.map(v => v.multiplier));
+    return { name, n: hit.length, med, lift: hit.length ? med/base : 0 };
+  }).filter(r => r.n >= 3).sort((a,b) => b.lift - a.lift);
+}
+
+function durationRows(vids){
+  const buckets = [
+    ["до 1 хв", 0, 60], ["1–3 хв", 60, 180], ["3–8 хв", 180, 480],
+    ["8–15 хв", 480, 900], ["15–30 хв", 900, 1800], ["30–60 хв", 1800, 3600], ["понад 60 хв", 3600, Infinity]
+  ];
+  return buckets.map(([name, lo, hi]) => {
+    const hit = vids.filter(v => v.durationSec > lo && v.durationSec <= hi);
+    return { name, n: hit.length, med: median(hit.map(v => v.multiplier)), medViews: median(hit.map(v => v.views)) };
+  }).filter(r => r.n > 0);
+}
+
+const WD = ["Нд","Пн","Вт","Ср","Чт","Пт","Сб"];
+
+function heatmap(vids){
+  const cells = {};
+  vids.forEach(v => {
+    const d = new Date(v.publishedAt);
+    const k = d.getDay() + ":" + d.getHours();
+    (cells[k] = cells[k] || []).push(v.multiplier);
+  });
+  const data = {};
+  let max = 0;
+  Object.entries(cells).forEach(([k, arr]) => {
+    const m = median(arr);
+    data[k] = { m, n: arr.length };
+    if(m > max) max = m;
+  });
+  max = Math.max(max, 1.5);
+
+  let html = '<div class="hm"><div></div>';
+  for(let h = 0; h < 24; h++) html += '<div class="hd">' + (h % 3 === 0 ? h : "") + '</div>';
+  for(let d = 0; d < 7; d++){
+    html += '<div class="lbl">' + WD[d] + '</div>';
+    for(let h = 0; h < 24; h++){
+      const c = data[d + ":" + h];
+      if(!c){ html += '<div class="cell"></div>'; continue; }
+      const t = Math.min(1, c.m / max);
+      const col = c.m >= 1 ? "0,229,255" : "255,92,92";
+      html += '<div class="cell" style="background:rgba(' + col + ',' + (0.15 + t*0.85).toFixed(2) + ')" title="' +
+        WD[d] + " " + h + ":00 · " + c.n + " відео · медіана " + c.m.toFixed(2) + '×"></div>';
+    }
+  }
+  html += '</div><div class="legend"><span><i style="background:rgba(0,229,255,.9)"></i>вище медіани каналу</span>' +
+    '<span><i style="background:rgba(255,92,92,.7)"></i>нижче медіани</span>' +
+    '<span><i style="background:#141A21"></i>у цей слот не публікували</span></div>' +
+    '<div class="hint">Час — локальний у вашому браузері. Наведіть на клітинку, щоб побачити деталі.</div>';
+  return html;
+}
+
+function scatter(vids){
+  const W = 1000, H = 260, PL = 58, PR = 12, PT = 14, PB = 26;
+  const pts = vids.filter(v => v.views > 0);
+  if(pts.length < 3) return '<div class="empty">Замало даних для графіка.</div>';
+  const times = pts.map(v => new Date(v.publishedAt).getTime());
+  const t0 = Math.min(...times), t1 = Math.max(...times);
+  const vmax = Math.max(...pts.map(v => v.views)), vmin = Math.max(1, Math.min(...pts.map(v => v.views)));
+  const lx = t => PL + (t1 > t0 ? (t - t0)/(t1 - t0) : .5) * (W - PL - PR);
+  const ly = v => {
+    const a = Math.log10(Math.max(1, v)), lo = Math.log10(vmin), hi = Math.log10(vmax);
+    return PT + (1 - (hi > lo ? (a - lo)/(hi - lo) : .5)) * (H - PT - PB);
+  };
+  const med = median(pts.map(v => v.views));
+
+  let g = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">';
+  [vmin, med, vmax].forEach(val => {
+    const y = ly(val);
+    g += '<line x1="' + PL + '" x2="' + (W-PR) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) +
+      '" stroke="' + (val === med ? "#00E5FF" : "#232C38") + '" stroke-width="1" ' + (val === med ? 'stroke-dasharray="5 4"' : "") + '/>';
+    g += '<text x="' + (PL-8) + '" y="' + (y+4).toFixed(1) + '" fill="#5C6878" font-size="11" text-anchor="end" font-family="monospace">' + fmtShort(val) + '</text>';
+  });
+  pts.forEach(v => {
+    const col = v.tier === "super" ? "#FF00AA" : v.tier === "out" ? "#FFC53D" : v.viralNow ? "#3DFFA8" : "#4E6070";
+    const r = v.tier ? 5 : 3.5;
+    g += '<circle cx="' + lx(new Date(v.publishedAt).getTime()).toFixed(1) + '" cy="' + ly(v.views).toFixed(1) +
+      '" r="' + r + '" fill="' + col + '" fill-opacity=".85"><title>' + esc(v.title) + "\n" +
+      fmtNum(v.views) + ' переглядів · ' + v.multiplier.toFixed(2) + '× · ' + fmtDate(v.publishedAt) + '</title></circle>';
+  });
+  g += '<text x="' + PL + '" y="' + (H-6) + '" fill="#5C6878" font-size="11" font-family="monospace">' + fmtDate(new Date(t0).toISOString()) + '</text>';
+  g += '<text x="' + (W-PR) + '" y="' + (H-6) + '" fill="#5C6878" font-size="11" text-anchor="end" font-family="monospace">' + fmtDate(new Date(t1).toISOString()) + '</text>';
+  g += '</svg>';
+  return g + '<div class="legend"><span><i style="background:#FF00AA"></i>супер-викид ≥5×</span><span><i style="background:#FFC53D"></i>аномалія ≥3×</span>' +
+    '<span><i style="background:#3DFFA8"></i>розганяється зараз</span><span><i style="background:#00E5FF"></i>медіана</span></div>' +
+    '<div class="hint">Вісь Y — логарифмічна: інакше один вірус розчавлює весь графік.</div>';
+}
+
+function barTable(rows, label, fmt){
+  if(!rows.length) return '<div class="empty">Замало даних.</div>';
+  const max = Math.max(...rows.map(r => r.lift), 0.001);
+  return '<table><thead><tr><th>' + label + '</th><th class="n">Відео</th><th class="n">Медіана</th><th style="width:32%">Відносно каналу</th></tr></thead><tbody>' +
+    rows.map(r => '<tr><td>' + esc(r.word || r.name) + '</td><td class="n">' + r.n + '</td><td class="n">' + fmt(r) + '</td>' +
+      '<td><div class="bar"><i class="' + (r.lift >= 1 ? "g" : "") + '" style="width:' + Math.min(100, r.lift/max*100).toFixed(0) + '%"></i></div></td></tr>').join("") +
+    '</tbody></table>';
+}
+
+function renderInsights(){
+  const vids = ALL;
+  if(vids.length < 5){ $("paneInsights").innerHTML = '<div class="empty">Замало відео для аналізу патернів.</div>'; return; }
+  const words = wordTable(vids, Math.max(3, Math.round(vids.length * 0.04)));
+  const top = words.slice(0, 15), bottom = words.slice(-10).reverse();
+
+  $("paneInsights").innerHTML =
+    '<div class="block"><h3>Перегляди в часі</h3><div class="sub">Кожна крапка — відео. Кольорові вибиваються з ряду.</div>' + scatter(vids) + '</div>' +
+    '<div class="two">' +
+      '<div class="block"><h3>Слова, що тягнуть угору</h3><div class="sub">Медіанний коефіцієнт відео, у назві яких є це слово.</div>' +
+        barTable(top, "Слово", r => r.med.toFixed(2) + "×") + '</div>' +
+      '<div class="block"><h3>Слова, що тягнуть униз</h3><div class="sub">Теми, які стабільно недобирають переглядів.</div>' +
+        barTable(bottom, "Слово", r => r.med.toFixed(2) + "×") + '</div>' +
+    '</div>' +
+    '<div class="two">' +
+      '<div class="block"><h3>Формат назви</h3><div class="sub">Що працює краще: питання, числа, капс, емодзі.</div>' +
+        barTable(patternRows(vids), "Патерн", r => r.med.toFixed(2) + "×") + '</div>' +
+      '<div class="block"><h3>Тривалість</h3><div class="sub">Медіанні перегляди за довжиною відео.</div>' +
+        barTable(durationRows(vids).map(r => ({...r, lift:r.med})), "Хронометраж", r => fmtShort(r.medViews)) + '</div>' +
+    '</div>' +
+    '<div class="block"><h3>Коли публікують і що з цього виходить</h3>' +
+      '<div class="sub">Медіанний коефіцієнт за днем тижня та годиною публікації.</div>' + heatmap(vids) + '</div>';
+}
+
+/* ---------- Порівняння каналів ---------- */
+function renderCompare(){
+  if(!ANALYSES.length){ $("paneCompare").innerHTML = '<div class="empty">Немає даних.</div>'; return; }
+  const rows = ANALYSES.map(a => {
+    const s = a.stats;
+    return {
+      title: a.ch.snippet.title,
+      id: a.ch.id,
+      subs: s.subs,
+      hidden: !!a.ch.statistics.hiddenSubscriberCount,
+      med: s.medViews,
+      vps: s.viewsPerSub,
+      out: s.outliers,
+      outRate: a.videos.length ? s.outliers / a.videos.length * 100 : 0,
+      viral: s.viral,
+      perWeek: s.perWeek,
+      eng: s.medEng,
+      trend: s.trend,
+      shortsRate: a.videos.length ? s.shorts / a.videos.length * 100 : 0
+    };
+  }).sort((a,b) => b.med - a.med);
+
+  const cell = (v, good) => '<td class="n"' + (good ? ' style="color:var(--green)"' : "") + '>' + v + '</td>';
+  const bestMed = Math.max(...rows.map(r => r.med));
+  const bestVps = Math.max(...rows.map(r => r.vps));
+  const bestEng = Math.max(...rows.map(r => r.eng));
+
+  $("paneCompare").innerHTML =
+    '<div class="block"><h3>Хто сильніший</h3><div class="sub">Однакова вибірка останніх відео по кожному каналу. «Перегляди/підписник» показує, наскільки канал вибиває більше за розмір своєї аудиторії.</div>' +
+    '<div style="overflow-x:auto"><table><thead><tr>' +
+      '<th>Канал</th><th class="n">Підписники</th><th class="n">Медіана переглядів</th><th class="n">Перегл./підписник</th>' +
+      '<th class="n">Аномалій</th><th class="n">Вірусні зараз</th><th class="n">Відео/тиждень</th>' +
+      '<th class="n">Залученість</th><th class="n">Shorts</th><th class="n">Динаміка</th>' +
+    '</tr></thead><tbody>' +
+    rows.map(r =>
+      '<tr><td><a href="https://www.youtube.com/channel/' + r.id + '" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">' + esc(r.title) + '</a></td>' +
+      cell(r.hidden ? "—" : fmtShort(r.subs)) +
+      cell(fmtShort(r.med), r.med === bestMed) +
+      cell(r.vps ? r.vps.toFixed(2) : "—", r.vps === bestVps && r.vps > 0) +
+      cell(r.out + " (" + r.outRate.toFixed(0) + "%)") +
+      cell(r.viral, r.viral > 0) +
+      cell(r.perWeek.toFixed(1)) +
+      cell(r.eng.toFixed(2) + "%", r.eng === bestEng) +
+      cell(r.shortsRate.toFixed(0) + "%") +
+      '<td class="n" style="color:' + (r.trend >= 10 ? "var(--green)" : r.trend <= -10 ? "var(--danger)" : "var(--muted)") + '">' +
+        (r.trend >= 0 ? "+" : "") + r.trend.toFixed(0) + '%</td></tr>'
+    ).join("") +
+    '</tbody></table></div></div>' +
+    '<div class="block"><h3>Найкращі відео кожного каналу</h3><div class="sub">По три найбільші аномалії — готовий список ідей.</div>' +
+      ANALYSES.map(a => {
+        const top3 = [...a.videos].sort((x,y) => y.multiplier - x.multiplier).slice(0,3);
+        return '<div style="margin-bottom:14px"><div style="font-weight:700;margin-bottom:6px">' + esc(a.ch.snippet.title) + '</div>' +
+          top3.map(v => '<div style="font-size:14px;color:var(--muted);padding:3px 0">' +
+            '<b style="font-family:var(--mono);color:var(--gold)">' + v.multiplier.toFixed(1) + '×</b> · ' +
+            '<a href="' + v.url + '" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">' + esc(v.title) + '</a> · ' +
+            fmtShort(v.views) + ' переглядів</div>').join("") + '</div>';
+      }).join("") + '</div>';
+}
+
+/* ---------- Обране ---------- */
+function renderSwipe(){
+  $("nSwipe").textContent = SWIPE.length || "";
+  if(!SWIPE.length){
+    $("paneSwipe").innerHTML = '<div class="empty">Порожньо. Тисніть ★ на відео — воно збережеться сюди між сеансами.</div>';
+    return;
+  }
+  const items = [...SWIPE].sort((a,b) => (b.savedAt||0) - (a.savedAt||0));
+  $("paneSwipe").innerHTML =
+    '<div class="toolbar"><span class="count">' + SWIPE.length + ' збережених відео</span>' +
+      '<button class="btn-ghost push" id="swipeCsv">Експорт CSV</button>' +
+      '<button class="btn-ghost" id="swipeClear">Очистити</button></div>' +
+    '<div class="list' + (GRID ? " grid" : "") + '">' +
+      items.map(v => cardHtml({
+        ...v,
+        duration: v.duration || "—",
+        vpd: v.vpd || 0,
+        likes: v.likes || 0,
+        engagement: v.engagement || 0,
+        multiplier: v.multiplier || 0,
+        tier: (v.multiplier||0) >= 5 ? "super" : (v.multiplier||0) >= 3 ? "out" : ""
+      }, {maxMult:5})).join("") +
+    '</div>';
+  $("swipeCsv").addEventListener("click", () => {
+    const head = ["title","url","channel","published_at","views","multiplier","saved_at"];
+    const rows = items.map(v => [v.title, v.url, v.channelTitle, v.publishedAt, v.views, (v.multiplier||0).toFixed(2), new Date(v.savedAt||Date.now()).toISOString()]
+      .map(x => '"' + String(x).replace(/"/g,'""') + '"').join(","));
+    download("swipefile.csv", BOM + [head.join(","), ...rows].join("\r\n"), "text/csv");
+  });
+  $("swipeClear").addEventListener("click", () => {
+    if(!confirm("Видалити всі " + SWIPE.length + " збережених відео?")) return;
+    SWIPE = []; store.set("os_swipe", "[]"); renderSwipe();
+    document.querySelectorAll(".star.on").forEach(b => b.classList.remove("on"));
+  });
+}
+
+function toggleSwipe(id){
+  const idx = SWIPE.findIndex(s => s.id === id);
+  if(idx >= 0){ SWIPE.splice(idx, 1); }
+  else{
+    const v = ALL.find(x => x.id === id);
+    if(!v) return;
+    SWIPE.push({
+      id:v.id, title:v.title, url:v.url, thumb:v.thumb, views:v.views, likes:v.likes,
+      multiplier:v.multiplier||0, channelTitle:v.channelTitle, publishedAt:v.publishedAt,
+      duration:v.duration, vpd:v.vpd, engagement:v.engagement, isShort:v.isShort, savedAt:Date.now()
+    });
+  }
+  store.set("os_swipe", JSON.stringify(SWIPE));
+  document.querySelectorAll('[data-star="' + id + '"]').forEach(b => b.classList.toggle("on", isSwiped(id)));
+  $("nSwipe").textContent = SWIPE.length || "";
+  if($("paneSwipe").classList.contains("active")) renderSwipe();
+}
+
+/* ---------- Історія каналів ---------- */
+function rememberChannels(list){
+  let rec = store.json("os_recent", []);
+  list.forEach(c => { rec = rec.filter(x => x !== c); rec.unshift(c); });
+  rec = rec.slice(0, 10);
+  store.set("os_recent", JSON.stringify(rec));
+  renderRecent();
+}
+function renderRecent(){
+  const rec = store.json("os_recent", []);
+  $("recent").innerHTML = rec.length
+    ? rec.map(c => '<span class="chip" data-ch="' + esc(c) + '"><b>' + esc(c) + '</b><span class="x" data-del="' + esc(c) + '">✕</span></span>').join("")
+    : "";
+}
+
+/* ---------- Експорт ---------- */
+function download(name, text, mime){
+  const blob = new Blob([text], {type:mime + ";charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function slug(){
+  const base = ANALYSES.length === 1
+    ? (ANALYSES[0].ch.snippet.customUrl || ANALYSES[0].ch.snippet.title)
+    : (MODE === "discover" ? ($("query").value || "search") : "channels");
+  return String(base).replace(/[^a-zA-Z0-9@_\-]/g, "_").slice(0,40);
+}
+function tierOf(v){ return v.multiplier >= 5 ? "super_outlier" : v.multiplier >= 3 ? "outlier" : v.multiplier <= 0.5 ? "underperformer" : "normal"; }
+
+function exportJson(){
+  if(!ALL.length) return;
+  const payload = {
+    generatedAt: new Date().toISOString(),
+    mode: MODE,
+    channels: ANALYSES.map(a => ({
+      id: a.ch.id, title: a.ch.snippet.title,
+      customUrl: a.ch.snippet.customUrl || null,
+      subscribers: +a.ch.statistics.subscriberCount || null,
+      totalVideos: +a.ch.statistics.videoCount || null,
+      medianViews: Math.round(a.stats.medViews),
+      medianEngagementPct: +a.stats.medEng.toFixed(2),
+      uploadsPerWeek: +a.stats.perWeek.toFixed(2),
+      outliers: a.stats.outliers,
+      viralNow: a.stats.viral,
+      trendPct: +a.stats.trend.toFixed(1)
+    })),
+    videos: ALL.map(v => ({
+      title:v.title, url:v.url, channel:v.channelTitle, publishedAt:v.publishedAt,
+      views:v.views, likes:v.likes, comments:v.comments,
+      viewsPerDay: Math.round(v.vpd), engagementPct:+v.engagement.toFixed(2),
+      durationSec:v.durationSec, isShort:v.isShort,
+      multiplier:+v.multiplier.toFixed(2), viralNow:!!v.viralNow, tier: tierOf(v)
+    }))
+  };
+  download("outlier_scan_" + slug() + ".json", JSON.stringify(payload, null, 2), "application/json");
+}
+
+function exportCsv(){
+  if(!ALL.length) return;
+  const cell = v => '"' + String(v).replace(/"/g,'""') + '"';
+  const head = ["title","url","channel","published_at","views","likes","comments","views_per_day","engagement_pct","duration_sec","is_short","multiplier","viral_now","tier"];
+  const rows = filteredVideos().map(v => [
+    v.title, v.url, v.channelTitle, v.publishedAt, v.views, v.likes, v.comments,
+    Math.round(v.vpd), v.engagement.toFixed(2), v.durationSec, v.isShort,
+    v.multiplier.toFixed(2), !!v.viralNow, tierOf(v)
+  ].map(cell).join(","));
+  download("outlier_scan_" + slug() + ".csv", BOM + [head.join(","), ...rows].join("\r\n"), "text/csv");
+}
+
+/* ---------- Навігація ---------- */
+function showPane(name){
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.pane === name));
+  document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+  $("pane" + name.charAt(0).toUpperCase() + name.slice(1)).classList.add("active");
+  if(name === "swipe") renderSwipe();
+}
+
+function setMode(m){
+  MODE = m;
+  document.querySelectorAll(".mode").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+  $("panelChannels").style.display = m === "channels" ? "block" : "none";
+  $("panelDiscover").style.display = m === "discover" ? "block" : "none";
+  clearStatus();
+}
+
+/* ---------- Події ---------- */
+$("runBtn").addEventListener("click", run);
+$("discBtn").addEventListener("click", discover);
+document.querySelectorAll(".mode").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => showPane(t.dataset.pane)));
+
+["search","fChannel","fTier","fType","sort"].forEach(id =>
+  $(id).addEventListener("input", () => { if(ALL.length && MODE === "channels") renderList(); })
+);
+$("viewMode").addEventListener("click", () => {
+  GRID = !GRID;
+  $("viewMode").textContent = GRID ? "Списком" : "Сітка";
+  $("viewMode").classList.toggle("on", GRID);
+  if(!ALL.length) return;
+  if(MODE === "discover") renderDiscover(); else renderList();
+});
+$("exportJson").addEventListener("click", exportJson);
+$("exportCsv").addEventListener("click", exportCsv);
+
+document.addEventListener("click", e => {
+  const star = e.target.closest("[data-star]");
+  if(star){ e.preventDefault(); toggleSwipe(star.dataset.star); return; }
+  const del = e.target.closest("[data-del]");
+  if(del){
+    e.stopPropagation();
+    const rec = store.json("os_recent", []).filter(x => x !== del.dataset.del);
+    store.set("os_recent", JSON.stringify(rec)); renderRecent(); return;
+  }
+  const chip = e.target.closest("[data-ch]");
+  if(chip){
+    const cur = $("channelInput").value.trim();
+    const lines = cur ? cur.split(/\n+/) : [];
+    if(lines.indexOf(chip.dataset.ch) < 0) lines.push(chip.dataset.ch);
+    $("channelInput").value = lines.join("\n");
+  }
+});
+
+[["keyToggle","apiKey"],["keyToggle2","apiKey2"]].forEach(pair => {
+  const btn = pair[0], inp = pair[1];
+  $(btn).addEventListener("click", () => {
+    const f = $(inp), shown = f.type === "text";
+    f.type = shown ? "password" : "text";
+    $(btn).textContent = shown ? "Показати" : "Сховати";
+  });
+});
+["apiKey","apiKey2"].forEach(id => $(id).addEventListener("input", () => {
+  $(id === "apiKey" ? "apiKey2" : "apiKey").value = $(id).value;
+}));
+$("channelInput").addEventListener("keydown", e => { if(e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(); });
+$("query").addEventListener("keydown", e => { if(e.key === "Enter") discover(); });
+
+const savedKey = store.get("yt_api_key");
+$("apiKey").value = savedKey;
+$("apiKey2").value = savedKey;
+$("channelInput").value = store.get("yt_channels");
+$("query").value = store.get("yt_query");
+renderRecent();
+renderSwipe();
+
+/* ---------- Самодіагностика ---------- */
+(function checkEnv(){
+  const problems = [];
+  let framed = false;
+  try { framed = window.self !== window.top; } catch(e){ framed = true; }
+  if(framed) problems.push("Сторінка відкрита у вбудованому вікні (прев'ю в чаті). Пісочниця блокує запити до googleapis.com — аналіз не запуститься. Завантажте файл і відкрийте його у звичайній вкладці браузера.");
+  if(location.protocol === "file:") problems.push("Сторінка відкрита як file://. Запити спрацюють, але ключ із обмеженням «HTTP referrers» Google відхилить. Або зніміть Application restrictions на ключі, або віддайте файл через локальний сервер: <code>python -m http.server 8000</code> і відкрийте <code>http://localhost:8000</code>.");
+  try { localStorage.setItem("__t","1"); localStorage.removeItem("__t"); }
+  catch(e){ problems.push("localStorage недоступний — ключ і обране не збережуться між перезавантаженнями."); }
+  if(problems.length) setStatus("error", "<div><b>Перевірка середовища</b>" + problems.join("<br><br>") + "</div>");
+})();
+</script>
+</body>
+</html>
